@@ -209,10 +209,11 @@ function mountScrollWorld(container, config) {
     window.scrollTo({ top: base + seg.start + (seg.end - seg.start) * 0.5, behavior: reduce ? 'auto' : 'smooth' });
   }
 
-  // `background` = preloading ahead of time (see preloadAll): skip the streaming
-  // request and only download the full clip; streaming starts later only if the
-  // visitor reaches the scene before that download has finished (see read()).
-  function loadClip(s, background) {
+  // Roomies patch: each clip is downloaded ONCE as a whole file and played from an
+  // in-memory blob; the still image shows until then. (An earlier version also pointed
+  // the <video> at the URL to stream it; the paused stream kept its request open and,
+  // with a second request for the same file, stalled every download on the page.)
+  function loadClip(s) {
     // Under prefers-reduced-motion we never load the clips at all — the stills stay up
     // and simply cross-dissolve as you scroll. No scrubbed video motion, no decode cost.
     // Roomies patch: `stillsOnly` (lite mode for slow connections / Data Saver) takes
@@ -226,49 +227,23 @@ function mountScrollWorld(container, config) {
     s.el.classList.add('is-loading');
     const stopLoading = () => s.el.classList.remove('is-loading');
     setTimeout(stopLoading, 20000);
-    // Roomies patch: stream first, upgrade to an in-memory blob later.
-    // 1) Point the video at the URL right away. Hosts that serve byte ranges
-    //    (Vercel, any CDN) show frames within a second and can seek straight away.
-    const v = document.createElement('video');
-    v.className = 'sw-scene__video';
-    v.muted = true; v.playsInline = true; v.preload = 'auto';
-    v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-    v.addEventListener('loadedmetadata', () => { s.ready = true; read(); });
-    // Reveal the video (hide the still poster) only once a real frame has
-    // painted — on iOS a seeked-but-never-played muted video stays blank, so
-    // hiding the still on metadata alone would flash an empty scene.
-    v.addEventListener('seeked', () => { s.el.classList.add('has-clip'); stopLoading(); }, { once: true });
-    // Fallback: a clip that cannot play is removed so its still image shows instead.
-    v.addEventListener('error', () => {
-      if (v.src.startsWith('blob:')) return;      // the blob swap below handles itself
-      stopLoading();
-      if (!s.blobPending) { v.remove(); s.video = null; s.hasClip = false; s.ready = false; s.el.classList.remove('has-clip'); }
-    });
-    v.addEventListener('loadeddata', () => { try { v.pause(); } catch (e) {} if (userReady) primeVideo(v); }, { once: true });
-    if (background) s.streamUrl = url; else v.src = url;
-    s.el.appendChild(v); s.video = v; s.hasClip = true;
-    // 2) Download the whole clip in the background and swap to it (keeping the
-    //    frame): every seek is then local, and servers without range support
-    //    (python -m http.server, where seekable stays [0,0]) still work.
-    s.blobPending = true;
-    s.blobPromise = fetch(url).then(r => r.ok ? r.blob() : Promise.reject(new Error('404')))
+    s.blobPromise = fetch(url).then(r => r.ok ? r.blob() : Promise.reject(new Error(String(r.status))))
       .then(blob => {
-        s.blobPending = false;
-        s.streamUrl = null;
-        if (!v.isConnected) {                      // stream had failed and was removed: retry with the blob
-          s.el.appendChild(v); s.video = v; s.hasClip = true;
-        }
-        const t = v.currentTime;
-        s.ready = false;
-        v.addEventListener('loadedmetadata', () => {
-          try { v.currentTime = t; } catch (e) {}
-          s.ready = true; read();
-        }, { once: true });
+        const v = document.createElement('video');
+        v.className = 'sw-scene__video';
+        v.muted = true; v.playsInline = true; v.preload = 'auto';
+        v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+        v.addEventListener('loadedmetadata', () => { s.ready = true; read(); });
+        // Reveal the video (hide the still poster) only once a real frame has
+        // painted — on iOS a seeked-but-never-played muted video stays blank, so
+        // hiding the still on metadata alone would flash an empty scene.
+        v.addEventListener('seeked', () => { s.el.classList.add('has-clip'); stopLoading(); }, { once: true });
+        // a clip that cannot play is removed so its still image stays up
+        v.addEventListener('error', () => { stopLoading(); v.remove(); s.video = null; s.hasClip = false; s.ready = false; s.el.classList.remove('has-clip'); });
+        v.addEventListener('loadeddata', () => { try { v.pause(); } catch (e) {} if (userReady) primeVideo(v); }, { once: true });
         v.src = URL.createObjectURL(blob);
-      }).catch(() => {
-        s.blobPending = false;
-        if (v.error) { stopLoading(); v.remove(); s.video = null; s.hasClip = false; s.ready = false; s.el.classList.remove('has-clip'); }
-      });
+        s.el.appendChild(v); s.video = v; s.hasClip = true;
+      }).catch(() => { stopLoading(); s.loading = false; });
   }
 
   // Roomies patch: warm every clip ahead of time, one after another (in scroll order,
@@ -283,7 +258,7 @@ function mountScrollWorld(container, config) {
       if (i >= NSEG) return;
       const s = SEGMENTS[i++];
       if (!s.clip) return next();
-      loadClip(s, true);
+      loadClip(s);
       (s.blobPromise || Promise.resolve()).then(next, next);
     };
     next();
@@ -298,11 +273,7 @@ function mountScrollWorld(container, config) {
 
     for (let i = 0; i < NSEG; i++) {
       const s = SEGMENTS[i];
-      if (y > s.start - 1.6 * vh && y < s.end + 1.6 * vh) {
-        loadClip(s);
-        // preloaded in the background but not finished yet: start streaming now
-        if (s.streamUrl && s.video && !s.video.getAttribute('src')) { s.video.src = s.streamUrl; s.streamUrl = null; }
-      }
+      if (y > s.start - 1.6 * vh && y < s.end + 1.6 * vh) loadClip(s);
       const local = clamp((y - s.start) / (s.end - s.start), 0, 1);
       s.target = s.linger ? lingerEase(local, s.linger) : local;
       let outside = 0;

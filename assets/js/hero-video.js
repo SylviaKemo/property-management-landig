@@ -98,23 +98,13 @@
   // the still poster up (the download keeps going quietly in the background).
   var giveUp = setTimeout(function () { if (!ready) { hideLoader(); hideBar(); } heroDone(); }, 15000);
 
-  // 1) Stream straight away: hosts like Vercel serve byte ranges, so the first frames
-  //    show within a second instead of waiting for the whole file.
+  // Download the clip ONCE, as a whole file (with progress), and only then hand it to
+  // the <video> as an in-memory blob. The still poster shows meanwhile.
+  // Do NOT also point the <video> at the URL to "stream" it: the player pauses its own
+  // download once buffered but keeps the request open, and a second request for the same
+  // file then waits on it — on Vercel that stalled every other download on the page too
+  // (photos never loaded). One request per file avoids that entirely.
   video.preload = 'auto';
-  video.addEventListener('loadeddata', function () {
-    ready = true;
-    media.classList.add('is-ready');
-    hideLoader();
-  }, { once: true });
-  video.addEventListener('error', function () {
-    // a broken stream leaves the poster up; the full download below may still rescue it
-    hideLoader();
-  });
-  video.src = src;
-
-  // 2) Meanwhile download the full file (reporting progress); once it is in memory,
-  //    swap to it (keeping the current frame) so scrubbing is perfectly smooth and also
-  //    works on servers without range support (python -m http.server).
   fetch(src).then(function (res) {
     if (!res.ok) throw new Error(res.status);
     var total = +res.headers.get('content-length') || 0;
@@ -132,21 +122,16 @@
     clearTimeout(giveUp);
     setProgress(1); setTimeout(hideBar, 400); hideLoader();
     heroDone();
-    var t = video.currentTime || 0.001;
-    var swapReady = false;
     video.addEventListener('loadedmetadata', function () {
-      swapReady = true;
-      try { video.currentTime = t; } catch (e) {}
+      try { video.currentTime = Math.min(cur, 0.999) * video.duration || 0.001; } catch (e) {}
       ready = true;
-      media.classList.add('is-ready');
     }, { once: true });
-    ready = false;                      // pause scrubbing for the instant of the swap
+    // reveal the video only once a real frame has painted (no blank flash, iOS-safe)
+    video.addEventListener('seeked', function () { media.classList.add('is-ready'); }, { once: true });
     video.src = URL.createObjectURL(blob);
-    setTimeout(function () { if (!swapReady) ready = true; }, 1500);
   }).catch(function () {
-    // keep streaming the original URL; just stop showing download progress
-    hideBar();
-    if (ready) hideLoader();
+    // download failed: keep the still poster, drop the indicators
+    hideBar(); hideLoader();
     heroDone();
   });
 
