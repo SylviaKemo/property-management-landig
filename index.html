@@ -6,19 +6,19 @@
   <title>Roomies Kenya — Shared Apartments in Kileleshwa</title>
   <meta name="description" content="Furnished shared rooms in Kileleshwa, Nairobi. WiFi, cleaning, cooking gas and laundry included. Rooms from KES 18,000 per month." />
   <!-- Heavy files (photos, videos, fonts) are served from jsDelivr's CDN, which has a
-       Nairobi edge, straight from this public GitHub repo, pinned to a commit so they
+       Nairobi edge, from the assets-only "cdn" branch of this public GitHub repo (jsDelivr refuses repos over 50 MB), pinned to its commit so they
        never change under a cached copy. Vercel's nearest edge (Cape Town) delivered them
-       to Kenyan visitors at ~5–25 KB/s. When asset files change, update the commit here,
+       to Kenyan visitors at ~5–25 KB/s. When asset files change, rebuild the cdn branch and update the commit here,
        in style.css (@font-face) and in the hero links below. Local preview uses local files. -->
-  <script>window.ROOMIES_CDN = /^(localhost|127\.|\[::1\])/.test(location.hostname) ? '' : 'https://cdn.jsdelivr.net/gh/SylviaKemo/property-management-landig@040724d/';</script>
+  <script>window.ROOMIES_CDN = /^(localhost|127\.|\[::1\])/.test(location.hostname) ? '' : 'https://cdn.jsdelivr.net/gh/SylviaKemo/property-management-landig@06bd9dd/';</script>
   <!-- Self-hosted fonts (assets/fonts, Latin subset, 67 KB in total), preloaded so the
        headline renders in Marcellus from the start instead of swapping fonts later. -->
-  <link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/gh/SylviaKemo/property-management-landig@040724d/assets/fonts/marcellus-latin.woff2" crossorigin />
-  <link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/gh/SylviaKemo/property-management-landig@040724d/assets/fonts/manrope-latin.woff2" crossorigin />
-  <link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/gh/SylviaKemo/property-management-landig@040724d/assets/fonts/josefin-sans-latin.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/gh/SylviaKemo/property-management-landig@06bd9dd/assets/fonts/marcellus-latin.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/gh/SylviaKemo/property-management-landig@06bd9dd/assets/fonts/manrope-latin.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/gh/SylviaKemo/property-management-landig@06bd9dd/assets/fonts/josefin-sans-latin.woff2" crossorigin />
   <!-- the hero's first frame is the first thing people see: fetch it early -->
-  <link rel="preload" as="image" href="https://cdn.jsdelivr.net/gh/SylviaKemo/property-management-landig@040724d/assets/hero/hero-poster-1280.webp"
-        imagesrcset="https://cdn.jsdelivr.net/gh/SylviaKemo/property-management-landig@040724d/assets/hero/hero-poster-720.webp 720w, https://cdn.jsdelivr.net/gh/SylviaKemo/property-management-landig@040724d/assets/hero/hero-poster-1280.webp 1280w" imagesizes="100vw" fetchpriority="high" />
+  <link rel="preload" as="image" href="https://cdn.jsdelivr.net/gh/SylviaKemo/property-management-landig@06bd9dd/assets/hero/hero-poster-1280.webp"
+        imagesrcset="https://cdn.jsdelivr.net/gh/SylviaKemo/property-management-landig@06bd9dd/assets/hero/hero-poster-720.webp 720w, https://cdn.jsdelivr.net/gh/SylviaKemo/property-management-landig@06bd9dd/assets/hero/hero-poster-1280.webp 1280w" imagesizes="100vw" fetchpriority="high" />
   <link rel="stylesheet" href="assets/vendor/lenis.css?v=1.1.13" />
   <link rel="stylesheet" href="assets/css/style.css?v=20261209a" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 40'%3E%3Cpath d='M2 40V16a14 14 0 0 1 28 0v24z' fill='%23F5D547'/%3E%3C/svg%3E" />
@@ -86,11 +86,11 @@
       <div class="hero-pin" id="heroPin">
         <div class="hero-stage">
           <div class="hero-media" id="heroMedia">
-            <img class="hero-poster" src="https://cdn.jsdelivr.net/gh/SylviaKemo/property-management-landig@040724d/assets/hero/hero-poster-1280.webp"
-                 srcset="https://cdn.jsdelivr.net/gh/SylviaKemo/property-management-landig@040724d/assets/hero/hero-poster-720.webp 720w, https://cdn.jsdelivr.net/gh/SylviaKemo/property-management-landig@040724d/assets/hero/hero-poster-1280.webp 1280w"
+            <img class="hero-poster" src="https://cdn.jsdelivr.net/gh/SylviaKemo/property-management-landig@06bd9dd/assets/hero/hero-poster-1280.webp"
+                 srcset="https://cdn.jsdelivr.net/gh/SylviaKemo/property-management-landig@06bd9dd/assets/hero/hero-poster-720.webp 720w, https://cdn.jsdelivr.net/gh/SylviaKemo/property-management-landig@06bd9dd/assets/hero/hero-poster-1280.webp 1280w"
                  sizes="100vw" fetchpriority="high" decoding="async" alt="" aria-hidden="true" />
             <video class="hero-video" id="heroVideo" muted playsinline preload="auto"
-              data-src="https://cdn.jsdelivr.net/gh/SylviaKemo/property-management-landig@040724d/assets/hero/hero.mp4" data-src-mobile="https://cdn.jsdelivr.net/gh/SylviaKemo/property-management-landig@040724d/assets/hero/hero-m.mp4"
+              data-src="https://cdn.jsdelivr.net/gh/SylviaKemo/property-management-landig@06bd9dd/assets/hero/hero.mp4" data-src-mobile="https://cdn.jsdelivr.net/gh/SylviaKemo/property-management-landig@06bd9dd/assets/hero/hero-m.mp4"
               aria-hidden="true"></video>
             <div class="hero-shade" aria-hidden="true"></div>
           </div>
