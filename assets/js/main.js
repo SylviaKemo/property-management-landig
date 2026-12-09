@@ -6,7 +6,7 @@
   const isMobile = () => innerWidth <= 900;
 
   /* ---------------- data ---------------- */
-  const IMG = "assets/img/";
+  const IMG = (window.ROOMIES_CDN || "") + "assets/img/";
   const rooms = [
     {
       kicker: "Smart & Affordable", name: "Compact Single Room", price: "18,000",

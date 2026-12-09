@@ -5,10 +5,10 @@
 (function () {
   var host = document.getElementById('world');
   if (!host || !window.mountScrollWorld) return;
-  var R = 'assets/world/real2/';
+  var R = (window.ROOMIES_CDN || '') + 'assets/world/real2/';
   // Clips re-encoded for fast seeking (keyframe every 2-3 frames, no B-frames) with
   // lighter 640px versions for phones. Bump V whenever the clip files change.
-  var V = '?v=2';
+  var V = window.ROOMIES_CDN ? '' : '?v=2';   // CDN copies are pinned to a commit
 
   // Build the section once the page has loaded and the browser is idle (it sits ~13
   // screens down, so there is no rush, and building it during the first paint slowed
